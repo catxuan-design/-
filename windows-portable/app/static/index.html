@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="webui-build" content="2026.08.10-ui-replica-4-preview-zoom">
+  <title>视频关键帧预览工具</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="app" data-testid="app-shell">
+    <header class="title-row">
+      <img src="/static/app_icon_64.png" alt="">
+      <h1>视频关键帧预览工具</h1>
+      <button id="manageButton" type="button">管理预览</button>
+    </header>
+
+    <fieldset class="option-panel">
+      <legend>宫格布局选择</legend>
+      <div class="inline-options"><span>选择宫格布局:</span>
+        <label><input type="radio" name="grid" value="3x3">3×3 (9张截图)</label>
+        <label><input type="radio" name="grid" value="4x4">4×4 (16张截图)</label>
+        <label><input type="radio" name="grid" value="5x5" checked>5×5 (25张截图)</label>
+        <label><input type="radio" name="grid" value="6x6">6×6 (36张截图)</label>
+        <label><input type="radio" name="grid" value="7x7">7×7 (49张截图)</label>
+        <label><input type="radio" name="grid" value="8x8">8×8 (64张截图)</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="option-panel">
+      <legend>输出分辨率选择</legend>
+      <div class="inline-options"><span>选择输出分辨率:</span>
+        <label><input type="radio" name="resolution" value="270">270像素 (低)</label>
+        <label><input type="radio" name="resolution" value="320" checked>320像素 (低)</label>
+        <label><input type="radio" name="resolution" value="480">480像素 (中)</label>
+        <label><input type="radio" name="resolution" value="720">720像素 (高)</label>
+        <label><input type="radio" name="resolution" value="960">960像素 (超高)</label>
+        <label><input type="radio" name="resolution" value="1024">1024像素 (超清)</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="option-panel output-panel">
+      <legend>输出目录选择</legend>
+      <label><input id="originalDir" type="radio" name="outputMode" value="original" checked>输出到原视频目录</label>
+      <label><input id="customDir" type="radio" name="outputMode" value="custom">输出到指定目录:</label>
+      <input id="outputPath" type="text" aria-label="输出目录">
+      <button id="browseOutput" type="button">浏览...</button>
+    </fieldset>
+
+    <fieldset id="dropPanel" class="drop-panel">
+      <legend>请拖拽文件至此处</legend>
+      <button id="dropButton" type="button" class="drop-button">
+        <span>拖拽视频文件到这里</span>
+        <small>支持多个文件同时拖拽</small>
+      </button>
+    </fieldset>
+
+    <section id="workArea" class="work-area hidden">
+      <fieldset class="queue-panel">
+        <legend>处理队列</legend>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="name-col">文件名</th><th>状态</th><th>进度</th><th>宫格类型</th><th>分辨率</th><th>预览</th></tr></thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+        </div>
+        <div class="queue-actions"><span>拖拽更多视频文件到上方区域以添加到队列</span><button id="startButton" type="button">开始处理</button></div>
+      </fieldset>
+      <fieldset class="log-panel">
+        <legend>处理日志</legend>
+        <div id="logText" class="log-text" role="log"></div>
+      </fieldset>
+      <div id="progressText" class="progress-text">就绪</div>
+      <progress id="progress" max="100" value="0"></progress>
+    </section>
+  </main>
+
+  <dialog id="manageDialog" class="manage-dialog">
+    <form method="dialog" class="dialog-shell">
+      <h2>预览管理</h2>
+      <fieldset><legend>搜索和过滤</legend><div class="search-row"><label>搜索:</label><input id="searchInput" type="text"><button id="searchButton" type="button">搜索</button><button id="refreshButton" type="button">刷新</button></div></fieldset>
+      <fieldset class="preview-list"><legend>宫格预览列表</legend><div class="table-wrap"><table><thead><tr><th>文件名</th><th class="path-col">路径</th><th>大小</th><th>创建日期</th></tr></thead><tbody id="previewBody"></tbody></table></div></fieldset>
+      <fieldset><legend>操作</legend><div class="manage-actions"><button id="previewSelected" type="button">预览选中项</button><button id="deleteGrid" type="button">删除宫格文件</button><button id="deleteBoth" type="button">删除宫格和视频</button><button value="close">关闭</button></div></fieldset>
+    </form>
+  </dialog>
+
+  <dialog id="imageDialog" class="image-dialog">
+    <form method="dialog" class="image-shell">
+      <div class="image-title-row"><h2>宫格图预览</h2><div class="image-zoom-bar"><button id="zoomOut" type="button" aria-label="缩小">−</button><output id="zoomText">100%</output><button id="zoomIn" type="button" aria-label="放大">＋</button><button id="zoomFit" type="button">适应窗口</button><button id="zoomActual" type="button">1:1</button><span>Ctrl + 滚轮缩放</span></div></div>
+      <div id="imageStage" class="image-stage"><div class="image-canvas"><img id="previewImage" alt="宫格图预览"></div></div>
+      <div class="image-actions"><button id="imageDeleteGrid" type="button">删除此宫格图</button><button id="imageDeleteVideo" type="button">删除相关视频</button><button id="imageDeleteBoth" type="button">删除宫格图及相关视频</button><button value="close">关闭</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="alert"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

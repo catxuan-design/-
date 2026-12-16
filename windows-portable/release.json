@@ -1,0 +1,10 @@
+{
+  "folder": "视频关键帧预览工具",
+  "id": "keyframe",
+  "exeName": "视频关键帧预览工具.exe",
+  "displayName": "视频关键帧预览工具",
+  "version": "1.0.1",
+  "icon": "icon.ico",
+  "entry": "launcher.pyw",
+  "ui": "webui"
+}
